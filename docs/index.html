@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La pièce truquée</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #f6f5f2; --surface: #fff; --ink: #1c1c1e; --muted: #6b6b70; --line: #e4e2dd;
+    --accent: #2f5d50; --pos: #2f7d55; --neg: #b6463a; --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 Inter, system-ui, sans-serif; }
+  input, select, button { color: var(--ink); font: inherit; }
+  .wrap { max-width: 480px; margin: 0 auto; padding: 28px 18px 48px; }
+  h1 { font-size: 26px; font-weight: 600; margin: 0 0 4px; letter-spacing: -0.01em; }
+  .muted { color: var(--muted); } .small { font-size: 13px; }
+  .panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; margin-top: 18px; }
+  .rules { padding-left: 18px; margin: 10px 0 0; }
+  .rules li { margin: 4px 0; }
+  label { display: block; font-size: 13px; color: var(--muted); margin: 14px 0 6px; }
+  input[type=text], input[type=number], select { width: 100%; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); font-size: 16px; }
+  input::placeholder { color: #9a9a9f; }
+  .btn { width: 100%; background: var(--ink); color: #fff; border: 0; border-radius: 999px; padding: 14px 18px; font-weight: 500; cursor: pointer; margin-top: 18px; transition: opacity .15s, transform .15s; }
+  .btn:active { transform: scale(.98); } .btn:disabled { opacity: .35; }
+  .btn.ghost { background: var(--surface); color: var(--ink); border: 1px solid var(--line); margin-top: 10px; }
+  .consent { display: flex; gap: 10px; align-items: flex-start; font-size: 13px; color: var(--muted); margin-top: 16px; }
+  .consent input { margin-top: 3px; width: 18px; height: 18px; accent-color: var(--ink); }
+  .top { display: flex; justify-content: space-between; align-items: flex-end; }
+  .money { font-size: 44px; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; line-height: 1.1; }
+  .meter { height: 6px; background: #efede8; border-radius: 3px; overflow: hidden; margin: 10px 0 0; }
+  .meter > div { height: 100%; background: var(--accent); transition: width .4s ease; }
+  .coin-wrap { display: flex; justify-content: center; align-items: center; height: 140px; perspective: 600px; }
+  .coin { width: 104px; height: 104px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #f3e3a3, #c9a227 70%, #9c7c17); display: grid; place-items: center; font-weight: 600; font-size: 18px; color: #5a4608; box-shadow: 0 6px 18px rgba(0,0,0,.12); }
+  .coin.spin { animation: spin .6s ease; }
+  @keyframes spin { 0% { transform: rotateY(0); } 50% { transform: rotateY(900deg) scale(1.08); } 100% { transform: rotateY(1800deg); } }
+  .flash { min-height: 24px; text-align: center; font-weight: 500; }
+  .pos { color: var(--pos); } .neg { color: var(--neg); }
+  .chips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; }
+  .chip { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 8px 0; font-size: 14px; cursor: pointer; }
+  .side { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
+  .side button { padding: 13px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); font-weight: 500; cursor: pointer; }
+  .side button.sel { border-color: var(--ink); background: var(--ink); color: #fff; }
+  .row { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+  .row .btn { margin-top: 14px; } .row .btn.ghost { width: auto; padding: 14px 20px; }
+  .hist { max-height: 200px; overflow: auto; margin-top: 8px; font-size: 14px; font-variant-numeric: tabular-nums; }
+  .hist div { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid var(--line); }
+  .warn { background: #fff7e0; border: 1px solid #f0dca0; color: #6b5310; border-radius: 10px; padding: 10px 12px; font-size: 13px; margin-top: 14px; }
+  .big { font-size: 40px; font-weight: 600; text-align: center; font-variant-numeric: tabular-nums; margin: 6px 0; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>La pièce truquée</h1>
+  <div class="muted">Un petit jeu de décision, environ 5 minutes.</div>
+  <div id="test-mode" class="warn hidden">Mode test : l'adresse du Google Sheet n'est pas configurée, les parties ne sont pas enregistrées.</div>
+
+  <!-- intro -->
+  <div id="intro" class="panel">
+    <b>Les règles</b>
+    <ul class="rules">
+      <li>Tu commences avec <b>25 €</b> (fictifs).</li>
+      <li>La pièce tombe sur <b>pile 60 % du temps</b> et sur face 40 % du temps.</li>
+      <li>À chaque lancer, tu mises le montant que tu veux, sur pile ou sur face.</li>
+      <li>Ton argent ne peut pas dépasser <b>250 €</b>. La partie s'arrête après 100 lancers, si tu n'as plus d'argent, ou quand tu le décides.</li>
+      <li>Objectif : finir avec le plus d'argent possible.</li>
+    </ul>
+    <label for="pname">Prénom ou pseudo</label>
+    <input type="text" id="pname" maxlength="30" autocomplete="off" placeholder="ex. Léa">
+    <label for="field">Ta filière</label>
+    <select id="field">
+      <option value="">Choisir</option>
+      <option>Maths</option>
+      <option>Informatique</option>
+      <option>Maths-Info</option>
+      <option>Physique / Chimie</option>
+      <option>Économie / Gestion</option>
+      <option>Autre</option>
+    </select>
+    <label class="consent"><input type="checkbox" id="consent"> J'accepte que ma partie (pseudo, filière et mises) soit enregistrée pour un projet étudiant sur la prise de décision. Aucune autre donnée n'est collectée.</label>
+    <button class="btn" id="start" disabled>Commencer</button>
+  </div>
+
+  <!-- game -->
+  <div id="game" class="hidden">
+    <div class="panel">
+      <div class="top">
+        <div><div class="small muted" id="who"></div><div class="money" id="money">25.00</div></div>
+        <div class="small muted" style="text-align:right">Lancer <b id="flipno">1</b> / 100<br>Plafond 250</div>
+      </div>
+      <div class="meter"><div id="meter" style="width:10%"></div></div>
+      <div class="coin-wrap"><div class="coin" id="coin">?</div></div>
+      <div class="flash" id="flash"></div>
+      <label for="bet" style="margin-top:4px">Mise</label>
+      <input type="number" id="bet" min="0" step="0.01" inputmode="decimal" placeholder="Montant">
+      <div class="chips">
+        <button class="chip" data-frac="0.1">10 %</button>
+        <button class="chip" data-frac="0.25">25 %</button>
+        <button class="chip" data-frac="0.5">50 %</button>
+        <button class="chip" data-frac="1">Tout</button>
+      </div>
+      <div class="side"><button data-side="h" class="sel">Pile</button><button data-side="t">Face</button></div>
+      <div class="row">
+        <button class="btn" id="flip">Lancer la pièce</button>
+        <button class="btn ghost" id="stop">Arrêter</button>
+      </div>
+    </div>
+    <div class="panel">
+      <b class="small">Historique</b>
+      <div class="hist" id="hist"></div>
+    </div>
+  </div>
+
+  <!-- end -->
+  <div id="end" class="panel hidden">
+    <div class="muted small" id="end-msg"></div>
+    <div class="big" id="end-money"></div>
+    <p id="send-status" class="small muted" style="text-align:center"></p>
+    <button class="btn ghost hidden" id="retry">Réessayer l'envoi</button>
+    <p class="small muted">Merci d'avoir joué ! Ne dis pas aux autres comment tu as joué avant qu'ils aient fait leur partie : la meilleure stratégie sera révélée à la fin de l'expérience.</p>
+  </div>
+</div>
+
+<script>
+// URL of the Google Apps Script web app (see README, "Running the experiment")
+const SHEET_URL = "https://script.google.com/macros/s/AKfycbwMHbCVr5JVHdDTnZSL1tvkEwpyAtQQ0xzpkqhoM5qY9UOz-_WYFFcCo8WSAwgp9XPi/exec";
+
+const START = 25, CAP = 250, P_HEADS = 0.6, MAX_FLIPS = 100;
+
+const $ = id => document.getElementById(id);
+let game = null;
+let side = "h";
+
+if (!SHEET_URL) $("test-mode").classList.remove("hidden");
+
+// intro
+function check() {
+  $("start").disabled = !($("pname").value.trim() && $("field").value && $("consent").checked);
+}
+["pname", "field", "consent"].forEach(id => $(id).addEventListener("input", check));
+$("consent").addEventListener("change", check);
+
+$("start").onclick = () => {
+  // count how many times this phone already played (the first game is the most interesting one)
+  let attempt = 1;
+  try {
+    attempt = parseInt(localStorage.getItem("coin-attempts") || "0", 10) + 1;
+    localStorage.setItem("coin-attempts", attempt);
+  } catch (e) {}
+  game = {
+    id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
+    player: $("pname").value.trim().slice(0, 30),
+    field: $("field").value,
+    attempt: attempt,
+    money: START,
+    rows: []
+  };
+  $("who").textContent = game.player;
+  $("intro").classList.add("hidden");
+  $("game").classList.remove("hidden");
+  refresh();
+};
+
+// game
+document.querySelectorAll("[data-frac]").forEach(c => c.onclick = () => {
+  $("bet").value = (Math.floor(game.money * parseFloat(c.dataset.frac) * 100) / 100).toFixed(2);
+});
+document.querySelectorAll("[data-side]").forEach(b => b.onclick = () => {
+  side = b.dataset.side;
+  document.querySelectorAll("[data-side]").forEach(x => x.classList.toggle("sel", x === b));
+});
+
+function refresh() {
+  $("money").textContent = game.money.toFixed(2);
+  $("flipno").textContent = Math.min(game.rows.length + 1, MAX_FLIPS);
+  $("meter").style.width = (game.money / CAP * 100) + "%";
+}
+
+$("flip").onclick = () => {
+  const bet = Math.round(parseFloat(($("bet").value || "").replace(",", ".")) * 100) / 100;
+  if (!(bet > 0) || bet > game.money + 1e-9) {
+    $("flash").innerHTML = '<span class="neg">Mise entre 0 et ' + game.money.toFixed(2) + '</span>';
+    return;
+  }
+  const result = Math.random() < P_HEADS ? "h" : "t";
+  const before = game.money;
+  const win = result === side;
+  let after = win ? Math.min(before + bet, CAP) : before - bet;
+  after = Math.round(after * 100) / 100;
+  game.money = after;
+  game.rows.push({ flip: game.rows.length + 1, money_before: before, bet: bet, side: side, result: result, money_after: after });
+
+  const coin = $("coin");
+  coin.classList.remove("spin"); void coin.offsetWidth; coin.classList.add("spin");
+  coin.textContent = result === "h" ? "PILE" : "FACE";
+  $("flash").innerHTML = win ? '<span class="pos">Gagné : +' + bet.toFixed(2) + '</span>' : '<span class="neg">Perdu : -' + bet.toFixed(2) + '</span>';
+  const line = document.createElement("div");
+  line.innerHTML = '<span>#' + game.rows.length + ' · ' + bet.toFixed(2) + ' sur ' + (side === "h" ? "pile" : "face") + '</span><span class="' + (win ? "pos" : "neg") + '">' + after.toFixed(2) + '</span>';
+  $("hist").prepend(line);
+  refresh();
+
+  if (game.money < 0.01) return endGame("Plus d'argent : partie terminée.");
+  if (game.money >= CAP) return endGame("Plafond de 250 € atteint !");
+  if (game.rows.length >= MAX_FLIPS) return endGame("100 lancers joués.");
+};
+
+$("stop").onclick = () => endGame("Tu as arrêté la partie.");
+
+// end of the game, send it to the sheet
+let payload = null;
+
+function endGame(msg) {
+  $("game").classList.add("hidden");
+  $("end").classList.remove("hidden");
+  $("end-msg").textContent = msg;
+  $("end-money").textContent = game.money.toFixed(2) + " €";
+  payload = {
+    game_id: game.id,
+    player: game.player,
+    field: game.field,
+    attempt: game.attempt,
+    final: game.money,
+    rows: game.rows
+  };
+  send();
+}
+
+async function send() {
+  if (!SHEET_URL) { $("send-status").textContent = "Mode test : partie non enregistrée."; return; }
+  if (payload.rows.length === 0) { $("send-status").textContent = "Aucun lancer joué, rien à enregistrer."; return; }
+  $("send-status").textContent = "Enregistrement de ta partie...";
+  $("retry").classList.add("hidden");
+  try {
+    // text/plain avoids the CORS preflight that Apps Script doesn't answer
+    await fetch(SHEET_URL, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(payload)
+    });
+    $("send-status").textContent = "Partie enregistrée !";
+  } catch (e) {
+    $("send-status").textContent = "L'envoi a échoué (connexion ?).";
+    $("retry").classList.remove("hidden");
+  }
+}
+$("retry").onclick = send;
+</script>
+</body>
+</html>
