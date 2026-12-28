@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>La pièce truquée</title>
+<title>The biased coin</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -55,34 +55,34 @@
 </head>
 <body>
 <div class="wrap">
-  <h1>La pièce truquée</h1>
-  <div class="muted">Un petit jeu de décision, environ 5 minutes.</div>
-  <div id="test-mode" class="warn hidden">Mode test : l'adresse du Google Sheet n'est pas configurée, les parties ne sont pas enregistrées.</div>
+  <h1>The biased coin</h1>
+  <div class="muted">A short decision game, about 5 minutes.</div>
+  <div id="test-mode" class="warn hidden">Test mode: the Google Sheet address is not set, games are not saved.</div>
 
   <!-- intro -->
   <div id="intro" class="panel">
-    <b>Les règles</b>
+    <b>Rules</b>
     <ul class="rules">
-      <li>Tu commences avec <b>25 €</b> (fictifs).</li>
-      <li>La pièce tombe sur <b>pile 60 % du temps</b> et sur face 40 % du temps.</li>
-      <li>À chaque lancer, tu mises le montant que tu veux, sur pile ou sur face.</li>
-      <li>Ton argent ne peut pas dépasser <b>250 €</b>. La partie s'arrête après 100 lancers, si tu n'as plus d'argent, ou quand tu le décides.</li>
-      <li>Objectif : finir avec le plus d'argent possible.</li>
+      <li>You start with <b>$25</b> (not real money).</li>
+      <li>The coin lands on <b>heads 60% of the time</b> and on tails 40% of the time.</li>
+      <li>On each flip, you bet any amount you want, on heads or tails.</li>
+      <li>Your money can't go above <b>$250</b>. The game ends after 100 flips, when you run out of money, or when you decide to stop.</li>
+      <li>Goal: end with as much money as possible.</li>
     </ul>
-    <label for="pname">Prénom ou pseudo</label>
-    <input type="text" id="pname" maxlength="30" autocomplete="off" placeholder="ex. Léa">
-    <label for="field">Ta filière</label>
+    <label for="pname">First name or nickname</label>
+    <input type="text" id="pname" maxlength="30" autocomplete="off" placeholder="e.g. Alex">
+    <label for="field">Your field of study</label>
     <select id="field">
-      <option value="">Choisir</option>
-      <option>Maths</option>
-      <option>Informatique</option>
-      <option>Maths-Info</option>
-      <option>Physique / Chimie</option>
-      <option>Économie / Gestion</option>
-      <option>Autre</option>
+      <option value="">Choose</option>
+      <option>Mathematics</option>
+      <option>Computer Science</option>
+      <option>Math &amp; CS</option>
+      <option>Physics / Chemistry</option>
+      <option>Economics / Business</option>
+      <option>Other</option>
     </select>
-    <label class="consent"><input type="checkbox" id="consent"> J'accepte que ma partie (pseudo, filière et mises) soit enregistrée pour un projet étudiant sur la prise de décision. Aucune autre donnée n'est collectée.</label>
-    <button class="btn" id="start" disabled>Commencer</button>
+    <label class="consent"><input type="checkbox" id="consent"> I agree that my game (nickname, field of study and bets) is saved for a student project on decision-making. No other data is collected.</label>
+    <button class="btn" id="start" disabled>Start</button>
   </div>
 
   <!-- game -->
@@ -90,27 +90,27 @@
     <div class="panel">
       <div class="top">
         <div><div class="small muted" id="who"></div><div class="money" id="money">25.00</div></div>
-        <div class="small muted" style="text-align:right">Lancer <b id="flipno">1</b> / 100<br>Plafond 250</div>
+        <div class="small muted" style="text-align:right">Flip <b id="flipno">1</b> / 100<br>Max 250</div>
       </div>
       <div class="meter"><div id="meter" style="width:10%"></div></div>
       <div class="coin-wrap"><div class="coin" id="coin">?</div></div>
       <div class="flash" id="flash"></div>
-      <label for="bet" style="margin-top:4px">Mise</label>
-      <input type="number" id="bet" min="0" step="0.01" inputmode="decimal" placeholder="Montant">
+      <label for="bet" style="margin-top:4px">Bet</label>
+      <input type="number" id="bet" min="0" step="0.01" inputmode="decimal" placeholder="Amount">
       <div class="chips">
         <button class="chip" data-frac="0.1">10 %</button>
         <button class="chip" data-frac="0.25">25 %</button>
         <button class="chip" data-frac="0.5">50 %</button>
-        <button class="chip" data-frac="1">Tout</button>
+        <button class="chip" data-frac="1">All in</button>
       </div>
-      <div class="side"><button data-side="h" class="sel">Pile</button><button data-side="t">Face</button></div>
+      <div class="side"><button data-side="h" class="sel">Heads</button><button data-side="t">Tails</button></div>
       <div class="row">
-        <button class="btn" id="flip">Lancer la pièce</button>
-        <button class="btn ghost" id="stop">Arrêter</button>
+        <button class="btn" id="flip">Flip the coin</button>
+        <button class="btn ghost" id="stop">Stop</button>
       </div>
     </div>
     <div class="panel">
-      <b class="small">Historique</b>
+      <b class="small">History</b>
       <div class="hist" id="hist"></div>
     </div>
   </div>
@@ -120,13 +120,13 @@
     <div class="muted small" id="end-msg"></div>
     <div class="big" id="end-money"></div>
     <p id="send-status" class="small muted" style="text-align:center"></p>
-    <button class="btn ghost hidden" id="retry">Réessayer l'envoi</button>
-    <p class="small muted">Merci d'avoir joué ! Ne dis pas aux autres comment tu as joué avant qu'ils aient fait leur partie : la meilleure stratégie sera révélée à la fin de l'expérience.</p>
+    <button class="btn ghost hidden" id="retry">Try sending again</button>
+    <p class="small muted">Thanks for playing! Don't tell others how you played before they try it: the best strategy is explained in the project's README.</p>
   </div>
 </div>
 
 <script>
-// URL of the Google Apps Script web app (see README, "Running the experiment")
+// URL of the Google Apps Script web app (see README, "Play it yourself")
 const SHEET_URL = "https://script.google.com/macros/s/AKfycbwMHbCVr5JVHdDTnZSL1tvkEwpyAtQQ0xzpkqhoM5qY9UOz-_WYFFcCo8WSAwgp9XPi/exec";
 
 const START = 25, CAP = 250, P_HEADS = 0.6, MAX_FLIPS = 100;
@@ -183,7 +183,7 @@ function refresh() {
 $("flip").onclick = () => {
   const bet = Math.round(parseFloat(($("bet").value || "").replace(",", ".")) * 100) / 100;
   if (!(bet > 0) || bet > game.money + 1e-9) {
-    $("flash").innerHTML = '<span class="neg">Mise entre 0 et ' + game.money.toFixed(2) + '</span>';
+    $("flash").innerHTML = '<span class="neg">Bet between 0 and ' + game.money.toFixed(2) + '</span>';
     return;
   }
   const result = Math.random() < P_HEADS ? "h" : "t";
@@ -196,19 +196,19 @@ $("flip").onclick = () => {
 
   const coin = $("coin");
   coin.classList.remove("spin"); void coin.offsetWidth; coin.classList.add("spin");
-  coin.textContent = result === "h" ? "PILE" : "FACE";
-  $("flash").innerHTML = win ? '<span class="pos">Gagné : +' + bet.toFixed(2) + '</span>' : '<span class="neg">Perdu : -' + bet.toFixed(2) + '</span>';
+  coin.textContent = result === "h" ? "HEADS" : "TAILS";
+  $("flash").innerHTML = win ? '<span class="pos">Won: +' + bet.toFixed(2) + '</span>' : '<span class="neg">Lost: -' + bet.toFixed(2) + '</span>';
   const line = document.createElement("div");
-  line.innerHTML = '<span>#' + game.rows.length + ' · ' + bet.toFixed(2) + ' sur ' + (side === "h" ? "pile" : "face") + '</span><span class="' + (win ? "pos" : "neg") + '">' + after.toFixed(2) + '</span>';
+  line.innerHTML = '<span>#' + game.rows.length + ' · ' + bet.toFixed(2) + ' on ' + (side === "h" ? "heads" : "tails") + '</span><span class="' + (win ? "pos" : "neg") + '">' + after.toFixed(2) + '</span>';
   $("hist").prepend(line);
   refresh();
 
-  if (game.money < 0.01) return endGame("Plus d'argent : partie terminée.");
-  if (game.money >= CAP) return endGame("Plafond de 250 € atteint !");
-  if (game.rows.length >= MAX_FLIPS) return endGame("100 lancers joués.");
+  if (game.money < 0.01) return endGame("No money left: game over.");
+  if (game.money >= CAP) return endGame("You reached the $250 max!");
+  if (game.rows.length >= MAX_FLIPS) return endGame("100 flips played.");
 };
 
-$("stop").onclick = () => endGame("Tu as arrêté la partie.");
+$("stop").onclick = () => endGame("You stopped the game.");
 
 // end of the game, send it to the sheet
 let payload = null;
@@ -217,7 +217,7 @@ function endGame(msg) {
   $("game").classList.add("hidden");
   $("end").classList.remove("hidden");
   $("end-msg").textContent = msg;
-  $("end-money").textContent = game.money.toFixed(2) + " €";
+  $("end-money").textContent = "$" + game.money.toFixed(2);
   payload = {
     game_id: game.id,
     player: game.player,
@@ -230,9 +230,9 @@ function endGame(msg) {
 }
 
 async function send() {
-  if (!SHEET_URL) { $("send-status").textContent = "Mode test : partie non enregistrée."; return; }
-  if (payload.rows.length === 0) { $("send-status").textContent = "Aucun lancer joué, rien à enregistrer."; return; }
-  $("send-status").textContent = "Enregistrement de ta partie...";
+  if (!SHEET_URL) { $("send-status").textContent = "Test mode: game not saved."; return; }
+  if (payload.rows.length === 0) { $("send-status").textContent = "No flips played, nothing to save."; return; }
+  $("send-status").textContent = "Saving your game...";
   $("retry").classList.add("hidden");
   try {
     // text/plain avoids the CORS preflight that Apps Script doesn't answer
@@ -242,9 +242,9 @@ async function send() {
       headers: { "Content-Type": "text/plain;charset=utf-8" },
       body: JSON.stringify(payload)
     });
-    $("send-status").textContent = "Partie enregistrée !";
+    $("send-status").textContent = "Game saved!";
   } catch (e) {
-    $("send-status").textContent = "L'envoi a échoué (connexion ?).";
+    $("send-status").textContent = "Sending failed (connection?).";
     $("retry").classList.remove("hidden");
   }
 }
